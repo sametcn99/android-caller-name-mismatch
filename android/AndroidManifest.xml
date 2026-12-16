@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.example.callerstudy" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- REPAIR_PERMISSION -->
+    <application android:label="Caller name study" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- REPAIR_PROVIDER -->
+        <activity android:name=".Probe" android:exported="true"
+            android:permission="android.permission.DUMP" android:excludeFromRecents="true"/>
+    </application>
+</manifest>
