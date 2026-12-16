@@ -2,6 +2,8 @@
 
 **Contacts and Messages show the right name, but Google Phone shows an old name on incoming and outgoing calls.** This guide walks through a case on a Redmi Note 14 Pro+ 5G running HyperOS 3 and Android 16. The repair required no root access.
 
+**[Use an agent](#use-an-agent)** · [Follow the manual steps](#follow-the-guide) · [See the device results](#device-and-results)
+
 ## What went wrong
 
 A second Google account had temporarily synced contacts to the phone. After the account was removed, searching Contacts showed the expected name. Opening the same number from a fresh call in Phone opened a different card labeled WhatsApp. Even the WhatsApp chat itself showed the expected name.
@@ -19,6 +21,39 @@ We confirmed both records belonged to the same person, backed up their existing 
 | Google–WhatsApp links created during this investigation | 0 | 19 |
 
 The remaining number already showed the same name on both cards. We left it alone. The first contact passed live calls in both directions. We checked the other 18 through Android's contact provider.
+
+## Use an agent
+
+The repository includes an [Agent Skill](.agents/skills/fix-android-caller-name/SKILL.md) that walks a local coding agent through the same seven steps. You can also follow the guide manually. The skill needs access to the checkout. USB diagnosis additionally requires a computer connected to the owner's phone.
+
+1. Clone the repository as shown in [step 2](#2-connect-the-phone). Open its root in a trusted local agent workspace.
+2. If the agent discovers repository skills under `.agents/skills/`, invoke the skill by name. For Codex, start with this prompt.
+
+   ```text
+   Use $fix-android-caller-name. Google Phone shows an old name on new
+   calls, but Contacts and Messages look right. Start with a read-only
+   diagnosis. Ask before installing anything or changing contacts.
+   ```
+
+3. If your agent does not discover skills automatically, give it this instruction from the checkout root.
+
+   ```text
+   Read .agents/skills/fix-android-caller-name/SKILL.md and follow it
+   with this repository's README. Diagnose my Android caller name mismatch.
+   Keep my address book local. Stop after the audit and explain the counts.
+   ```
+
+4. If the audit finds candidates, ask the agent to guide you through a backup and a private review. Confirm only the index you inspected. A typical follow-up is “Help me verify the backup and review one candidate locally. Wait for my confirmation before linking it.”
+
+**Try the host check without a phone** from the repository root.
+
+```bash
+python3 -B .agents/skills/fix-android-caller-name/scripts/preflight.py
+```
+
+The helper checks files and tools. Only the optional `--usb` flag runs `adb -d get-state`. Neither mode installs an APK or edits contacts. Exit codes are 0 for the requested checks passing, 1 for missing prerequisites and 2 for a failed USB check. A successful check does not verify the contact owner's identity.
+
+Keep snapshots and backup digests out of prompts. The agent should never need a phone number, screenshot, account email or address book export in chat. If the agent runs only in the cloud, use the [offline tests](#offline-tests) or run the device steps locally.
 
 ## Follow the guide
 
@@ -326,7 +361,7 @@ Snapshots are plain JSON. Names, addresses, email, account identifiers, images, 
 | Multiple Meet rows | Each must match the number and already belong to one of the two cards. Do not delete Meet contacts to reduce the count. |
 | Google title changes after linking | Stop. Check NAME_RAW_CONTACT_ID and the exception status. The provider determines the preferred name. |
 | error record changed | Sync or a manual edit may have invalidated the snapshot. Recheck identity and preserve the old backup. Never force an index from another plan. |
-| Output stops before END | Wait for the activity, then run the independent check. A crashed process can leave a write committed. |
+| Output stops before END | Wait for the activity to finish before starting the independent check. An unmatched result can also mean a committed rule failed title or membership checks. Preserve the snapshot and do not retry the write. |
 | History is still wrong | Compare a new call, the current card and a new lookup. Avoid clearing the entire history. |
 | A correct result later regresses | Recheck the raw IDs, rule and name contributor. Account recreation can replace raw rows. Never replay an old identifier. |
 

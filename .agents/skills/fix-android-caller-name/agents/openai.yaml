@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fix Android Caller Names"
+  short_description: "Diagnose mismatched Google and WhatsApp contact cards"
+  default_prompt: "Use $fix-android-caller-name to investigate wrong names in Google Phone, starting with a read-only diagnosis and asking before any contact change."
